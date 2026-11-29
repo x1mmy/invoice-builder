@@ -8,7 +8,7 @@ import { AppNav } from "@/components/AppNav";
 import { InvoiceForm } from "@/components/InvoiceForm";
 import { InvoicePreview } from "@/components/InvoicePreview";
 import { createDefaultInvoice, normalizeInvoice } from "@/lib/defaults";
-import { downloadInvoicePdf } from "@/lib/downloadPdf";
+import { downloadInvoicePdf, warmInvoiceLogo } from "@/lib/downloadPdf";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/storage";
 import type { Invoice } from "@/lib/types";
 
@@ -59,6 +59,10 @@ export function InvoiceBuilder({ invoiceId, initialInvoice }: Props) {
   }, [invoice, hasHydrated, initialInvoice]);
 
   useEffect(() => {
+    warmInvoiceLogo();
+  }, []);
+
+  useEffect(() => {
     if (!toast) return;
     const ms = toast.tone === "error" ? 10000 : 4000;
     const id = window.setTimeout(() => setToast(null), ms);
@@ -88,7 +92,7 @@ export function InvoiceBuilder({ invoiceId, initialInvoice }: Props) {
     if (savingPdf) return;
     setSavingPdf(true);
     try {
-      await downloadInvoicePdf(invoice.invoiceNumber);
+      await downloadInvoicePdf(invoice);
     } catch (err) {
       console.error(err);
       flash("Couldn’t download the PDF. Please try again.", {

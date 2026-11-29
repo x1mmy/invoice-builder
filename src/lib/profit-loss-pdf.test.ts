@@ -34,6 +34,8 @@ describe("renderStatementPdf", () => {
     expect(raw).toContain("Prepared 25 Nov 2026");
     expect(raw).toContain("ABN 89 766 007 046");
     expect(raw).toContain("Zamilah Pervez");
+    expect(raw).toContain("Donations reduce profit on this statement.");
+    expect(raw).not.toContain("Ask the accountant");
   });
 
   it("starts a new page between expense rows instead of splitting one", () => {

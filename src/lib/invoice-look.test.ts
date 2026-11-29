@@ -4,32 +4,12 @@ import { describe, expect, it } from "vitest";
 import { InvoicePreview } from "@/components/InvoicePreview";
 import { BUSINESS } from "@/lib/business";
 import { createDefaultInvoice, normalizeInvoice } from "@/lib/defaults";
-import { invoiceLook } from "@/lib/invoice-look";
 import type { Invoice } from "@/lib/types";
-
-describe("invoiceLook", () => {
-  it("keeps the cleaning look when the logo is on", () => {
-    const look = invoiceLook(true);
-    expect(look.totalBarClass).toContain("#5c4a32");
-    expect(look.footerHeadline).toBe(BUSINESS.footerThanks);
-    expect(look.footerNote).toContain(BUSINESS.footerNote);
-  });
-
-  it("uses gold bars and a short thank-you when the logo is off", () => {
-    const look = invoiceLook(false);
-    expect(look.totalBarClass).toContain("#c4a574");
-    expect(look.footerHeadline).toBe("Thank you for your business");
-    expect(look.footerNote).toBeNull();
-  });
-
-  it("treats a missing flag as the cleaning look", () => {
-    expect(invoiceLook(undefined).totalBarClass).toContain("#5c4a32");
-  });
-});
 
 describe("normalizeInvoice", () => {
   it("defaults missing showLogo to true", () => {
-    const { showLogo: _omit, ...rest } = createDefaultInvoice();
+    const { showLogo, ...rest } = createDefaultInvoice();
+    expect(showLogo).toBe(true);
     expect(normalizeInvoice(rest as Invoice).showLogo).toBe(true);
   });
 
@@ -40,25 +20,27 @@ describe("normalizeInvoice", () => {
   });
 });
 
-describe("InvoicePreview logo look", () => {
-  it("includes the logo and cleaning thank-you by default", () => {
+describe("InvoicePreview", () => {
+  it("includes the logo when the option is on", () => {
     const html = renderToStaticMarkup(
       createElement(InvoicePreview, { invoice: createDefaultInvoice() }),
     );
     expect(html).toContain(BUSINESS.logoSrc);
-    expect(html).toContain(BUSINESS.footerThanks);
-    expect(html).toContain("#5c4a32");
+    expect(html).toContain(BUSINESS.owner);
+    expect(html).toContain("Thank you for your business.");
+    expect(html).not.toContain("#5c4a32");
+    expect(html).not.toContain("#c4a574");
+    expect(html).not.toContain("#8a9a7b");
   });
 
-  it("hides the logo and uses the short thank-you when showLogo is false", () => {
+  it("hides the logo when the option is off", () => {
     const html = renderToStaticMarkup(
       createElement(InvoicePreview, {
         invoice: { ...createDefaultInvoice(), showLogo: false },
       }),
     );
     expect(html).not.toContain(BUSINESS.logoSrc);
-    expect(html).not.toContain(BUSINESS.footerThanks);
-    expect(html).toContain("Thank you for your business");
-    expect(html).toContain("#c4a574");
+    expect(html).toContain(BUSINESS.name);
+    expect(html).toContain("Thank you for your business.");
   });
 });
