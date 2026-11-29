@@ -17,8 +17,7 @@ export const statementHeading = "Profit & Loss";
 export const profitReceivedNote =
   "Profit is invoiced plus cash jobs, minus expenses. Received is the sum of invoices marked Paid in this period. Paid status does not change Profit.";
 
-export const donationNote =
-  "Donations reduce profit on this statement. Ask the accountant whether a donation can be claimed.";
+export const donationNote = "Donations reduce profit on this statement.";
 
 export type StatementExpense = {
   date: string;

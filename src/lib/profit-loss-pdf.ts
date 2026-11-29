@@ -10,6 +10,7 @@ import {
   type StatementExpense,
 } from "@/lib/profit-loss";
 import type { jsPDF } from "jspdf";
+import { savePdfFile } from "@/lib/savePdf";
 
 const PAGE_W = 210;
 const PAGE_H = 297;
@@ -344,14 +345,5 @@ export async function downloadStatementPdf(
   const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   renderStatementPdf(pdf, statement);
 
-  const blob = pdf.output("blob");
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = statementPdfFilename(statement);
-  link.rel = "noopener";
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  await savePdfFile(pdf.output("blob"), statementPdfFilename(statement));
 }
